@@ -1,0 +1,38 @@
+# Runs the tests on GitHub's machines whenever code is pushed to main or a
+# pull request is opened. Think of it as a scheduled batch job that checks
+# every change for you.
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  working-code:
+    name: working code
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      # Only the tests that already pass. This job must stay green.
+      - run: pytest tests/test_sample_data.py -v
+
+  learner-progress:
+    name: learner progress
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Stub tests fail until you implement each module, so a failure here
+    # does not fail the whole run. Read its log to see your progress.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: pytest -v
